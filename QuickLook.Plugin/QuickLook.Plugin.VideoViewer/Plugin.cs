@@ -29,7 +29,7 @@ namespace QuickLook.Plugin.VideoViewer;
 
 public sealed class Plugin : IViewer
 {
-    private static MediaInfoLib _mediaInfo;
+    private static MediaInfo.MediaInfoNative _mediaInfo;
 
     private ViewerPanel _vp;
     private static readonly bool isArm64 = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
@@ -38,7 +38,7 @@ public sealed class Plugin : IViewer
 
     static Plugin()
     {
-        _mediaInfo = new MediaInfoLib(Path.Combine(
+        _mediaInfo = new MediaInfo.MediaInfoNative(Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),
             isArm64 ? @"MediaInfo-arm64\" : Environment.Is64BitProcess ? @"MediaInfo-x64\" : @"MediaInfo-x86\"));
         _mediaInfo.Option("Cover_Data", "base64");
@@ -56,8 +56,8 @@ public sealed class Plugin : IViewer
             try
             {
                 _mediaInfo.Open(path);
-                string videoCodec = _mediaInfo.Get(StreamKind.Video, 0, "Format");
-                string audioCodec = _mediaInfo.Get(StreamKind.Audio, 0, "Format");
+                string videoCodec = _mediaInfo.Get(MediaInfo.Core.StreamKind.Video, 0, "Format");
+                string audioCodec = _mediaInfo.Get(MediaInfo.Core.StreamKind.Audio, 0, "Format");
                 // Note MediaInfo.Close seems to close the dll and you have to re-create the MediaInfo
                 //      object like in the static class constructor above. Any call to Get methods etc.
                 //      will result in a "Unable to load MediaInfo library" error.
@@ -84,12 +84,12 @@ public sealed class Plugin : IViewer
 
     public void Prepare(string path, ContextObject context)
     {
-        string videoCodec = _mediaInfo.Get(StreamKind.Video, 0, "Format");
+        string videoCodec = _mediaInfo.Get(MediaInfo.Core.StreamKind.Video, 0, "Format");
         if (!string.IsNullOrWhiteSpace(videoCodec)) // video
         {
-            int.TryParse(_mediaInfo.Get(StreamKind.Video, 0, "Width"), out var width);
-            int.TryParse(_mediaInfo.Get(StreamKind.Video, 0, "Height"), out var height);
-            double.TryParse(_mediaInfo.Get(StreamKind.Video, 0, "Rotation"), out var rotation);
+            int.TryParse(_mediaInfo.Get(MediaInfo.Core.StreamKind.Video, 0, "Width"), out var width);
+            int.TryParse(_mediaInfo.Get(MediaInfo.Core.StreamKind.Video, 0, "Height"), out var height);
+            double.TryParse(_mediaInfo.Get(MediaInfo.Core.StreamKind.Video, 0, "Rotation"), out var rotation);
 
             // Correct rotation: on some machine the value "90" becomes "90000" by some reason
             if (rotation > 360)

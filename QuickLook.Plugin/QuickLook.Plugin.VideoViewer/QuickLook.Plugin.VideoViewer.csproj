@@ -62,9 +62,17 @@
         <PackageReference Include="QuickLook.MediaInfo" Version="26.5.0" />
         <PackageReference Include="QuickLook.MediaInfo.Native.win-x64" Version="26.5.0" />
         <PackageReference Include="QuickLook.MediaInfo.Native.win-x86" Version="26.5.0" />
-        <!--<PackageReference Include="QuickLook.MediaInfo.Native.win-arm64" Version="26.5.0" />-->
+        <PackageReference Include="QuickLook.MediaInfo.Native.win-arm64" Version="26.5.0" />
         <PackageReference Include="System.Memory" Version="4.6.3" />
-        <Reference Include="WindowsBase" />
+        <Reference Include="DirectShowLib-2005">
+          <HintPath>DirectShowLib-2005.dll</HintPath>
+        </Reference>
+		<PackageReference Include="MediaInfo.Wrapper" Version="26.10.0">
+			<Aliases>MediaInfoWrapper</Aliases>
+		</PackageReference>
+		<PackageReference Include="MediaInfoDLL" Version="26.1.0">
+			<Aliases>MediaInfoDLL</Aliases>
+		</PackageReference>        <Reference Include="WindowsBase" />
         <PackageReference Include="UTF.Unknown" Version="2.6.0" />
         <PackageReference Include="Melanchall.DryWetMidi" Version="8.0.3" />
         <PackageReference Include="TagLibSharp" Version="2.3.0" />
@@ -206,6 +214,21 @@
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
             <DestinationFolder>$(OutDir)\LAVFilters-x86\</DestinationFolder>
             <Link>LAVFilters-x86\swscale-lav-9.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)\MediaInfoDLL\26.1.0\lib\net462\x64\MediaInfo.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <DestinationFolder>$(OutDir)MediaInfo-x64\</DestinationFolder>
+            <Link>MediaInfo-x64\MediaInfo.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)\MediaInfoDLL\26.1.0\lib\net462\x86\MediaInfo.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <DestinationFolder>$(OutDir)MediaInfo-x86\</DestinationFolder>
+            <Link>MediaInfo-x86\MediaInfo.dll</Link>
+        </Content>
+        <Content Include="$(NuGetPackageRoot)\MediaInfoDLL\26.1.0\lib\net462\arm64\MediaInfo.dll">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <DestinationFolder>$(OutDir)MediaInfo-ARM64\</DestinationFolder>
+            <Link>MediaInfo-ARM64\MediaInfo.dll</Link>
         </Content>
         <Content Include="LibVlc\**">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

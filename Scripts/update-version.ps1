@@ -6,7 +6,7 @@ $text = @"
  
 using System.Reflection;
  
-[assembly: AssemblyVersion("4.5.0")]
+[assembly: AssemblyVersion("$tag")]
 [assembly: AssemblyInformationalVersion("$revision")]
 "@
 
