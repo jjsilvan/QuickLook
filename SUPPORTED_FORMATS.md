@@ -47,6 +47,7 @@ Update not completed yet...
 - `.gitignore`, `.gitattributes` (Git config)
 - `.registry` (Windows registry file)
 - `.resource` (Resource file)
+- `.resources` (.NET binary resources, previewed as properties)
 - `.hosts` (Hosts file)
 - `.boo` (Boo script)
 - `.ada` (Ada source)
@@ -107,7 +108,7 @@ Update not completed yet...
 - `.purescript` (PureScript source)
 - `.qml` (QML source)
 - `.r` (R script)
-- `.restructuredtext` (reStructuredText)
+- `.rst`, `.restructuredtext` (reStructuredText)
 - `.rexx` (Rexx script)
 - `.ruby` (Ruby source)
 - `.rust` (Rust source)
@@ -128,13 +129,13 @@ Update not completed yet...
 - `.verilog` (Verilog source)
 - `.vhdl` (VHDL source)
 - `.visualsolution` (VisualSolution source)
+- `.vdproj` (Visual Studio Deployment Project)
 - `.volt` (Volt source)
 - `.vue` (Vue component)
 - `.x10` (X10 source)
 - `.xc` (XC source)
 - `.xml` (Extensible Markup Language)
 - `.xtend` (Xtend source)
-
 - Most other plain text and script formats
 
 ### Image files
@@ -156,6 +157,7 @@ Update not completed yet...
 - `.erf` (Epson RAW image)
 - `.exr` (OpenEXR image)
 - `.fff` (Imacon/Hasselblad RAW)
+- `.gfie`, `.gfi` (Greenfish Icon Editor Pro document)
 - `.gif` (Graphics Interchange Format)
 - `.hdr` (High Dynamic Range image)
 - `.heic`, `.heif` (High Efficiency Image Format)
@@ -202,6 +204,9 @@ Update not completed yet...
 - `.x3f` (Sigma RAW image)
 - `.xcf` (GIMP image)
 - `.xbm`, `.xpm` (X11 bitmap/pixmap)
+- `.gv`, `.dot` (Graphviz)
+- `.drawio`, `.dio` (draw.io)
+- `.clip` (Clip Studio Paint)
 
 ### PDF files
 - `.pdf` (Portable Document Format)
@@ -225,6 +230,8 @@ Update not completed yet...
 - `.cfb` (Compound File Binary)
 - `.eif` (QQ EIF package with Compound File Binary format)
 - `.pak` (Chromium resource package file v5, used by Chromium-based applications (e.g., Google Chrome))
+- `.DS_Store` (Apple Desktop Services Store, macOS Finder metadata)
+- `Thumbs.db` (Windows Thumbnails Database)
 
 ### Markdown files
 - `.md`, `.markdown` (Markdown)
@@ -237,6 +244,17 @@ Update not completed yet...
 - `.rmd`, `.rmarkdown` (R Markdown)
 - `.apib` (API Blueprint)
 - `.mdtxt`, `.mdtext` (Other Markdown variants)
+
+### AsciiDoc files
+- `.adoc`, `.asciidoc` (AsciiDoc)
+- `.asc`, `.ad` (AsciiDoc variants)
+
+### Jupyter Notebook files
+- `.ipynb` (Jupyter Notebook)
+
+### reStructuredText files
+- `.rst` (reStructuredText)
+- `.restructuredtext` (reStructuredText, uncommon)
 
 ### CSV/TSV files
 - `.csv` (Comma-separated values)
@@ -310,6 +328,10 @@ Update not completed yet...
 - `.tlb` (Type library)
 - `.efi` (Extensible Firmware Interface)
 - `.mz` (DOS executable)
+
+### Prefetch files
+
+- `.pf` (Prefetch file in Windows)
 
 ### Minidump files
 - `.dmp` (Windows minidump)

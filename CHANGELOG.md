@@ -4,8 +4,34 @@
 
 ## 4.6.0
 
-- Add configurable keyboard shortcuts to toggle TOC visibility for Markdown Viewer [#1934](https://github.com/QL-Win/QuickLook/issues/1934)
-- Add `.winmd` to PEViewer supported extensions
+- Add dark theme to font previews instead of force-dark [#2055](https://github.com/QL-Win/QuickLook/issues/2055)
+- Add WOFF2 icon font preview support
+- Add SVGA 1.x (ZIP/JSON) format support [#1994](https://github.com/QL-Win/QuickLook/pull/1994)
+- Add dedicated Mermaid panel for markdown viewer
+- Add `Alt+L` shortcut to toggle line numbers in text viewer, with preference persistence [#932](https://github.com/QL-Win/QuickLook/issues/932)
+- Add persist `WordWrap` preference when toggling with `Alt+Z`
+- Add light and dark application icons [#1154](https://github.com/QL-Win/QuickLook/issues/1154)
+- Add an AppUserModelID so the media flyout identifies QuickLook [#2023](https://github.com/QL-Win/QuickLook/issues/2023)
+- Add `.resources` (.NET binary resources) support to TextViewer
+- Add Greenfish Icon Editor Pro document support (`.gfie`, `.gfi`) to image viewer
+- Add Excalidraw support to image viewer [#1955](https://github.com/QL-Win/QuickLook/issues/1955)
+- Add binary viewer plugin [#290](https://github.com/QL-Win/QuickLook/issues/290)
+- Add database viewer plugin for [LiteDB](https://github.com/litedb-org/LiteDB) v5, SQLite and encrypted SQLite support
+- Add prefetch viewer plugin for `.pf` file support
+- Add FilePilot preview integration by @Andrey Semjonov [#1949](https://github.com/QL-Win/QuickLook/issues/1949)
+- Add AsciiDoc support to markdown viewer (`.adoc`, `.asciidoc`, `.asc`, `.ad`)
+- Add Jupyter Notebook support to markdown viewer (`.ipynb`)
+- Add reStructuredText support to markdown viewer (`.rst`, `.restructuredtext`)
+- Add configurable keyboard shortcuts to toggle TOC visibility for markdown viewer [#1934](https://github.com/QL-Win/QuickLook/issues/1934)
+- Remember font preview mode selection
+- Add option to disable window show transitions `<ShowWindowTransition>False</ShowWindowTransition>`
+- Add `.winmd` to PE viewer supported extensions
+- Add HTTP (`.http` and `.rest`) syntax highlighting
+- Add `.pyi` extension to Python syntax highlighting
+- Add RViz `.rviz` in YAML highlighting extensions
+- Add COM wrappers and out-of-proc preview host [#1929](https://github.com/QL-Win/QuickLook/issues/1929)
+- Add `.vdproj` highlighting definitions support
+- Add versioned `.so` files support in ELF viewer
 - Prepare building for ARM64 [#1872](https://github.com/QL-Win/QuickLook/issues/1872) but NOT READY
 - Improve acrylic tint opacity and color values [#1912](https://github.com/QL-Win/QuickLook/issues/1912)
 - Add magic number checks to support image files without an extension [#1868](https://github.com/QL-Win/QuickLook/pull/1868)
@@ -13,23 +39,52 @@
 - Add auto-terminate QuickLook.exe before install/upgrade/uninstall
 - Add `.csv`, `.tsv` and `.psv` rainbow highlighters support
 - Add `.jsonc` extension to JSON syntax highlighters support
+- Add `.hxx` extension to C++ syntax definitions
+- Add `.sc` extension to Scala syntax definitions
+- Add `.csh`, `.fish`, `.nu` extensions to ShellScript syntax
+- Add `.es6` and `.pac` extensions to JS syntax
+- Add `.jav` extension to Java syntax
+- Add Clip Studio Paint file .clip support [#1937](https://github.com/QL-Win/QuickLook/issues/1937)
 - Add F5 shortcut key for Reload [#1922](https://github.com/QL-Win/QuickLook/issues/1922)
 - Add `FocusWindowOnOpen` option for window focus on open [#1695](https://github.com/QL-Win/QuickLook/issues/1695)
 - Improve markdown to support frontmatter (YAML Metadata) [#1920](https://github.com/QL-Win/QuickLook/issues/1920)
-- Add `.msp` installer support for AppViewer
+- Improve tray initialization of ContextMenu
+- Add `.msp` installer support for app viewer
 - Add `.m3u` and `.m3u8` highlighting definitions support
 - Add ShellScript syntax extensions for `.bashrc`, `.bash_profile`, `.bash_login`, `.profile`, `.bash_logout`, `.zshrc`, `.zprofile`, `.zlogin`, `.zlogout`, `.dashrc`, `.kshrc`, `.mkshrc`, `.ashrc` and `.shrc`
 - Add IDMan (Internet Download Manager) support instead of [QuickLook.Plugin.IDManViewer](https://github.com/emako/QuickLook.Plugin.IDManViewer)
 - Support search panel in CSV viewer [#1824](https://github.com/QL-Win/QuickLook/issues/1824)
 - Add ShellScriptDetector and register in FormatDetector
+- Add Graphviz (`.gv` and `.dot`) support for image viewer
+- Add draw.io (`.drawio` and `.dio`) support for image viewer
+- Add Clip Studio Paint (`.clip`) support for image viewer
 - Support localization for CSV viewer search panel
 - Add extension filter helper and integrate checks
 - Improve extension parsing and add balcklist for .insv [#1802](https://github.com/QL-Win/QuickLook/issues/1802)
+- Add icon font preview mode to FontViewer
+- Add `.jsonld` to JSON syntax extensions
+- Use `.invalid` domain to speed up CHM page loading
+- Support DeskBox 3rd-party program
+- Improve MediaInfo viewer layout and locale [#1992](https://github.com/QL-Win/QuickLook/issues/1992)
+- Improve Open Data Folder launch performance [#2009](https://github.com/QL-Win/QuickLook/pull/2009)
+- Update Japanese translations [#2007](https://github.com/QL-Win/QuickLook/pull/2007)
+- Improve update notification message [#1961](https://github.com/QL-Win/QuickLook/issues/1961)
+- Upgrade MSVC PlatformToolset to v145
+- Update dependencies and add System.IO.Compression
+- Add recycle bin images and use embedded icons on Win10+
+- Disambiguate `.pl` files with Prolog/Perl detectors
+- Add Perl syntax highlighting support
+- Add Objective-C++ syntax highlighting (Dark/Light)
+- Add `.phtml` and `.ctp` to PHP syntax extensions
+- Include `.ndjson` in JSONL highlighting extensions
+- Add `.dsql` extension to SQL syntax
 - Add NuGet (`.nupkg` and `.snupkg`) support for AppViewer
 - Add setting to auto-unblock Protected View [#1832](https://github.com/QL-Win/QuickLook/issues/1832)
 - Add built-in plugin support for `.chm`
+- Add PlantUML preview support for image viewer
 - Add `.pyz` to supported archive extensions
 - Add [ISON](https://github.com/ISON-format/ison) syntax definitions support for `.ison`
+- Add `.DS_Store` and `Thumbs.db` support for archive viewer
 - Add options of the font and font size used in the text viewer [#1930](https://github.com/QL-Win/QuickLook/issues/1930)
 - Add Inno Setup syntax definitions support for `.iss` and `.isl`
 - Add built-in dump plugin for minidumps (`.dmp`, `.dump`, `.mdmp`, `.hdmp` and `.minidump`)
@@ -40,11 +95,29 @@
 - Add `.gitconfig` to INI syntax extensions
 - Add Graphviz (`.dot` and `.gv`) syntax definitions
 - Improve JSON syntax highlighting color
+- Remove text selection outline in text viewer
+- Fix HelixViewer loading `assimp.dll` from plugin runtimes instead of AppBaseDirectory [#2016](https://github.com/QL-Win/QuickLook/issues/2016) [#1741](https://github.com/QL-Win/QuickLook/issues/1741)
 - Fix oftentimes doesn't trigger [#1903](https://github.com/QL-Win/QuickLook/issues/1903) [#1483](https://github.com/QL-Win/QuickLook/issues/1483)
 - Fix CSV auto-scroll bug on large files with virtualization enabled
 - Fix fullscreen behavior for window dragging and window corners for Windows 11
 - Fix the busy decorator foreground color error in dark mode
 - Fix rendering lag caused by excessively long lines by truncating and sanitizing them in text viewer
+- Fix twice space after Alt+Tab to explorer window [#1939](https://github.com/QL-Win/QuickLook/issues/1939)
+- Fix FontViewer preview width sizing
+- Fix Per-Monitor DPI awareness and support Per-Monitor V2 [#1988](https://github.com/QL-Win/QuickLook/pull/1988)
+- Fix MSI icon in Programs and Features [#2036](https://github.com/QL-Win/QuickLook/pull/2036)
+- Fix SVG zoom when the cursor is outside the image
+- Fix culture-dependent video rotation parsing [#2032](https://github.com/QL-Win/QuickLook/pull/2032)
+- Fix WebView2 panels becoming permanently unavailable [#2055](https://github.com/QL-Win/QuickLook/issues/2055)
+- Fix unhandled SystemEvents crash on Windows shutdown [#2079](https://github.com/QL-Win/QuickLook/issues/2079)
+- Fix preview closing when owned dialogs are open and dispose CLSID panels [#2069](https://github.com/QL-Win/QuickLook/issues/2069)
+- Fix IPA icon colors and Info.plist parsing [#2014](https://github.com/QL-Win/QuickLook/issues/2014) [#2064](https://github.com/QL-Win/QuickLook/issues/2064)
+- Fix cursor files (`.cur`/`.ani`) preview after KB5120998
+- Fix GIF heartbeat crash on dispose race
+- Fix context menu rendering and reopen behavior
+- Fix RPM info panel stuck in a busy state [#1977](https://github.com/QL-Win/QuickLook/issues/1977)
+- Fix viewer close handling for pinned windows
+- Route ambiguous `.mdc` files by content
 
 ## 4.5.0
 

@@ -17,7 +17,6 @@
 
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
-using QuickLook.Common.Helpers;
 using QuickLook.Plugin.HtmlViewer;
 using System;
 using System.Collections.Generic;
@@ -38,14 +37,12 @@ public class SvgImagePanel : WebpagePanel, IWebImagePanel
     protected internal static readonly Dictionary<string, byte[]> _resources = [];
     protected byte[] _homePage;
 
-    private object _objectForScripting;
-
     public object ObjectForScripting
     {
-        get => _objectForScripting;
+        get;
         set
         {
-            _objectForScripting = value;
+            field = value;
             _webView?.EnsureCoreWebView2Async()
                 .ContinueWith(_ =>
                     _webView?.Dispatcher.Invoke(() =>
@@ -64,10 +61,7 @@ public class SvgImagePanel : WebpagePanel, IWebImagePanel
     {
         _webView = new WebView2()
         {
-            CreationProperties = new CoreWebView2CreationProperties
-            {
-                UserDataFolder = Path.Combine(SettingHelper.LocalDataPath, @"WebView2_Data\"),
-            },
+            CreationProperties = CreateCreationProperties(UseWebViewForceDark),
             DefaultBackgroundColor = Color.Transparent,
         };
         _webView.CoreWebView2InitializationCompleted += WebView_CoreWebView2InitializationCompleted;

@@ -19,6 +19,7 @@ using QuickLook.Common.Helpers;
 using QuickLook.Common.Plugin;
 using QuickLook.Common.Plugin.MoreMenu;
 using QuickLook.Plugin.ImageViewer.AnimatedImage.Providers;
+using QuickLook.Plugin.ImageViewer.Helpers;
 using QuickLook.Plugin.ImageViewer.Webview;
 using System;
 using System.Collections.Generic;
@@ -35,11 +36,11 @@ public sealed partial class Plugin : IViewer, IMoreMenu
     [
         ".apng", ".ari", ".arw", ".avif", ".ani",
         ".bay", ".bmp",
-        ".cap", ".cr2", ".cr3", ".crw", ".cur",
+        ".cap", ".cr2", ".cr3", ".crw", ".cur", ".clip",
         ".dcr", ".dcs", ".dds", ".dng", ".drf", ".dcm", ".dicom",
-        ".eip", ".emf", ".erf", ".exr",
+        ".eip", ".emf", ".erf", ".exr", ".excalidraw",
         ".fff",
-        ".gif",
+        ".gfie", ".gfi", ".gif",
         ".hdr", ".heic", ".heif",
         ".ico", ".icon", ".icns", ".iiq",
         ".jfif", ".jp2", ".jpeg", ".jpg", ".jxl", ".j2k", ".jpf", ".jpx", ".jpm", ".jxr",
@@ -97,8 +98,14 @@ public sealed partial class Plugin : IViewer, IMoreMenu
             new KeyValuePair<string[], Type>([".icns"],
                 typeof(IcnsProvider)));
         AnimatedImage.AnimatedImage.Providers.Add(
+            new KeyValuePair<string[], Type>([".gfie", ".gfi"],
+                typeof(GfieProvider)));
+        AnimatedImage.AnimatedImage.Providers.Add(
             new KeyValuePair<string[], Type>([".webp"],
                 typeof(WebPProvider)));
+        AnimatedImage.AnimatedImage.Providers.Add(
+            new KeyValuePair<string[], Type>([".clip"],
+                typeof(ClipProvider)));
         AnimatedImage.AnimatedImage.Providers.Add(
             new KeyValuePair<string[], Type>([".cur", ".ani"],
                 typeof(CursorProvider)));
@@ -122,6 +129,9 @@ public sealed partial class Plugin : IViewer, IMoreMenu
 
         if (Directory.Exists(path))
             return false;
+
+        if (AmbiguousExtensionHelper.IsAmbiguousExtension(path))
+            return AmbiguousExtensionHelper.GetRoute(path) == AmbiguousExtensionHelper.Route.Image;
 
         // Disabled due mishandling text file types e.g., "*.config".
         // Only check extension for well known image and animated image types.
@@ -251,7 +261,7 @@ public sealed partial class Plugin : IViewer, IMoreMenu
             ? $"{Path.GetFileName(path)}"
             : $"{size.Width}×{size.Height}: {Path.GetFileName(path)}";
 
-        _ip.ImageUriSource = Helper.FilePathToFileUrl(path);
+        _ip.ImageUriSource = ImageHelper.FilePathToFileUrl(path);
 
         // Load the custom cursor into the preview panel
         if (new[] { ".cur", ".ani" }.Any(ext => path.EndsWith(ext, StringComparison.OrdinalIgnoreCase)))

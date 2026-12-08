@@ -47,7 +47,7 @@ Example:
   - `None`
   - `Mica`
   - `Acrylic`
-  - `Acrylic10`
+  - `Acrylic10` (Recommended)
   - `Acrylic11`
   - `Tabbed`
 - Example:
@@ -73,6 +73,13 @@ Example:
 - Description: Show or hide the preview window in the taskbar.
 - Example:
   - `<ShowInTaskbar>True</ShowInTaskbar>`
+
+### `<AutoCloseHolding>`
+- Default: `True`
+- Type: `Boolean`
+- Description: Automatically close the preview window when the Space key is released after being held. When `True` (default), releasing Space after a long-press (≥750 ms) closes the preview. When `False`, the preview stays open on Space key release.
+- Example:
+  - `<AutoCloseHolding>False</AutoCloseHolding>` to disable auto-close on Space release.
 
 ### `<CloseOnLostFocus>`
 - Default: `False`
@@ -101,6 +108,13 @@ Example:
 - Description: Activate the preview window when a file is opened.
 - Example:
   - `<FocusWindowOnOpen>True</FocusWindowOnOpen>`
+
+### `<ShowWindowTransition>`
+- Default: `True`
+- Type: `Boolean`
+- Description: Control the window show animation (transition) when the preview window appears. When set to `False`, uses `DWMWA_TRANSITIONS_FORCEDISABLED` to suppress the animation, then restores the default behavior immediately after the window is shown.
+- Example:
+  - `<ShowWindowTransition>False</ShowWindowTransition>` to disable the show animation.
 
 ### `<DisableAutoUpdateCheck>`
 - Default: `False`
@@ -238,7 +252,32 @@ These keys are also stored in `QuickLook.config`.
   - `<ToggleTocKey>Ctrl+Shift+L</ToggleTocKey>`
   - `<ToggleTocKey>Ctrl+Shift+T</ToggleTocKey>`
 
+## QuickLook.Plugin.FontViewer.config options
+
+### `<LastPreviewMode>`
+- Default: `0` (`Pangram`)
+- Type: `Integer`
+- Description: Remember the last preview mode used by the Font viewer.
+  - `0` = Pangram (default font specimen preview)
+  - `1` = IconFont (icon font glyph grid preview)
+- Example:
+  - `<LastPreviewMode>1</LastPreviewMode>`
+
 ## QuickLook.Plugin.TextViewer.config options
+
+### `<ShowLineNumbers>`
+- Default: `True`
+- Type: `Boolean`
+- Description: Show line numbers in text previews. Toggle with `Alt+L` while previewing; the choice is saved for subsequent previews and application restarts.
+- Example:
+  - `<ShowLineNumbers>False</ShowLineNumbers>` to hide line numbers.
+
+### `<WordWrap>`
+- Default: `True`
+- Type: `Boolean`
+- Description: Wrap long lines in text previews. Toggle with `Alt+Z` while previewing; the choice is saved for subsequent previews and application restarts.
+- Example:
+  - `<WordWrap>False</WordWrap>` to disable word wrap.
 
 ### `<UseFormatDetector>`
 - Default: `True`

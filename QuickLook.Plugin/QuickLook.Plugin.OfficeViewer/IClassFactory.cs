@@ -1,4 +1,4 @@
-﻿// Copyright © 2017-2026 QL-Win Contributors
+// Copyright © 2017-2026 QL-Win Contributors
 //
 // This file is part of QuickLook program.
 //
@@ -15,6 +15,20 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-extern alias MediaInfoWrapper;
+using System;
+using System.Runtime.InteropServices;
 
-global using MediaInfoLib = MediaInfoWrapper::MediaInfo.MediaInfo;
+namespace QuickLook.Plugin.OfficeViewer;
+
+[ComImport]
+[InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+[Guid("00000001-0000-0000-C000-000000000046")]
+internal interface IClassFactory
+{
+    public void CreateInstance(
+        [MarshalAs(UnmanagedType.IUnknown)] object pUnkOuter,
+        ref Guid riid,
+        [MarshalAs(UnmanagedType.IUnknown)] out object ppvObject);
+
+    public void LockServer([MarshalAs(UnmanagedType.Bool)] bool fLock);
+}

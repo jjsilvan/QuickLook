@@ -32,10 +32,10 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Shell;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
-using WinForms = System.Windows.Forms;
 using MenuItem = System.Windows.Controls.MenuItem;
 
 namespace QuickLook;
@@ -118,8 +118,7 @@ public partial class ViewerWindow
             }
 
             // Get the screen bounds where the window is currently located
-            var screen = WinForms.Screen.FromHandle(new WindowInteropHelper(this).Handle);
-            var screenBounds = screen.Bounds;
+            var screenBounds = WindowHelper.GetMonitorBoundsFromWindowInPixel(new WindowInteropHelper(this).Handle);
 
             // Get DPI scale factor for proper coordinate conversion
             // scale.Horizontal and scale.Vertical contain the DPI scaling ratios (e.g., 1.5 for 150%)
@@ -332,7 +331,10 @@ public partial class ViewerWindow
                 if (SettingHelper.Get("FocusWindowOnOpen", false))
                     Activate();
             }), DispatcherPriority.Render);
-            Show();
+            if (!SettingHelper.Get("ShowWindowTransition", true, "QuickLook"))
+                this.ShowWithoutTransition();
+            else
+                Show();
         }
 
         if (_autoReload && File.Exists(path))
@@ -353,6 +355,9 @@ public partial class ViewerWindow
         {
             try
             {
+                // Avoid main thread scheduling lag
+                if (Plugin is null) return;
+
                 Plugin.View(path, ContextObject);
 
                 // Initial the more menu
@@ -411,11 +416,29 @@ public partial class ViewerWindow
             {
                 MenuItem menuItem = new()
                 {
-                    Header = item.Header,
                     Icon = ResolveIcon(item.Icon),
-                    Visibility = item.IsVisible ? Visibility.Visible : Visibility.Collapsed,
                     Command = item.Command,
                 };
+
+                if (item is INotifyPropertyChanged)
+                {
+                    menuItem.SetBinding(MenuItem.HeaderProperty, new Binding(nameof(IMenuItem.Header))
+                    {
+                        Source = item,
+                        Mode = BindingMode.OneWay,
+                    });
+                    menuItem.SetBinding(UIElement.VisibilityProperty, new Binding(nameof(IMenuItem.IsVisible))
+                    {
+                        Source = item,
+                        Mode = BindingMode.OneWay,
+                        Converter = new BooleanToVisibilityConverter(),
+                    });
+                }
+                else
+                {
+                    menuItem.Header = item.Header;
+                    menuItem.Visibility = item.IsVisible ? Visibility.Visible : Visibility.Collapsed;
+                }
 
                 buttonMore.ContextMenu.Items.Insert(count++, menuItem);
             }

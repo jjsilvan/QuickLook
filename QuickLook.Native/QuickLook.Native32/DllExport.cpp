@@ -22,6 +22,7 @@
 #include "DOpus.h"
 #include "MultiCommander.h"
 #include "IDMan.h"
+#include "DeskBox.h"
 
 #define EXPORT extern "C" __declspec(dllexport)
 

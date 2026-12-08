@@ -67,7 +67,7 @@
             
             <MarkFollowing color="#D4D4D4" bold="false" italic="true">class</MarkFollowing>
 
-            <KeyWords name="Keywords1" color="#569CD6" bold="false" italic ="false">
+            <KeyWords name="Keywords1" color="#569CD6" bold="false" italic="false">
                 <Key word="NULL"/>
                 <Key word="__asm"/>
                 <Key word="__based"/>

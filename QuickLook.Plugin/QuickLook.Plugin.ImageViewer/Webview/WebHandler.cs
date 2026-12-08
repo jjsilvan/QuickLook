@@ -17,7 +17,11 @@
 
 using QuickLook.Common.Helpers;
 using QuickLook.Common.Plugin;
+using QuickLook.Plugin.ImageViewer.Webview.Drawio;
+using QuickLook.Plugin.ImageViewer.Webview.Excalidraw;
+using QuickLook.Plugin.ImageViewer.Webview.Graphviz;
 using QuickLook.Plugin.ImageViewer.Webview.Lottie;
+using QuickLook.Plugin.ImageViewer.Webview.PlantUml;
 using QuickLook.Plugin.ImageViewer.Webview.Svg;
 using QuickLook.Plugin.ImageViewer.Webview.Svga;
 using QuickLook.Plugin.ImageViewer.Webview.Tgs;
@@ -40,6 +44,10 @@ internal static class WebHandler
             ".svga" or ".lottie" => true,
             ".tgs" => TgsDetector.IsValidFile(path), // Check for TGS files
             ".json" => LottieDetector.IsVaildFile(path), // Check for Lottie files
+            ".gv" or ".dot" => true,
+            ".pu" or ".puml" or ".plantuml" or ".wsd" or ".iuml" => true,
+            ".drawio" or ".dio" => true,
+            ".excalidraw" => true,
             _ => false,
         };
     }
@@ -49,7 +57,11 @@ internal static class WebHandler
         string ext = Path.GetExtension(path).ToLower();
 
         if (ext == ".svg" || ext == ".svga"
-         || ext == ".lottie" || ext == ".tgs" || ext == ".json")
+         || ext == ".lottie" || ext == ".tgs" || ext == ".json"
+         || ext == ".gv" || ext == ".dot"
+         || ext == ".pu" || ext == ".puml" || ext == ".plantuml" || ext == ".wsd" || ext == ".iuml"
+         || ext == ".drawio" || ext == ".dio"
+         || ext == ".excalidraw")
         {
             if (ext == ".svg")
             {
@@ -66,6 +78,10 @@ internal static class WebHandler
                 ".svga" => new SvgaMetaProvider(path),
                 ".lottie" or ".json" => new LottieMetaProvider(path),
                 ".tgs" => new TgsMetaProvider(path),
+                ".gv" or ".dot" => new GvMetaProvider(),
+                ".pu" or ".puml" or ".plantuml" or ".wsd" or ".iuml" => new PuMetaProvider(),
+                ".drawio" or ".dio" => new DrawioMetaProvider(),
+                ".excalidraw" => new ExcalidrawMetaProvider(),
                 _ => throw new NotSupportedException($"Unsupported file type: {ext}")
             };
             var sizeSvg = metaWeb.GetSize();
@@ -89,7 +105,11 @@ internal static class WebHandler
 
         if (ext == ".svg" || ext == ".svga"
          || ext == ".lottie" || ext == ".json"
-         || ext == ".tgs")
+         || ext == ".tgs"
+         || ext == ".gv" || ext == ".dot"
+         || ext == ".pu" || ext == ".puml" || ext == ".plantuml" || ext == ".wsd" || ext == ".iuml"
+         || ext == ".drawio" || ext == ".dio"
+         || ext == ".excalidraw")
         {
             if (ext == ".svg")
             {
@@ -106,6 +126,10 @@ internal static class WebHandler
                 ".svga" => new SvgaImagePanel(metaWeb),
                 ".lottie" or ".json" => new LottieImagePanel(),
                 ".tgs" => new TgsImagePanel(),
+                ".gv" or ".dot" => new GvImagePanel(),
+                ".pu" or ".puml" or ".plantuml" or ".wsd" or ".iuml" => new PuImagePanel(),
+                ".drawio" or ".dio" => new DrawioImagePanel(),
+                ".excalidraw" => new ExcalidrawImagePanel(),
                 _ => throw new NotSupportedException($"Unsupported file type: {ext}")
             };
 

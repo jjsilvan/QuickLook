@@ -18,7 +18,6 @@
 using Microsoft.Web.WebView2.Core;
 using QuickLook.Common.Helpers;
 using QuickLook.Plugin.HtmlViewer;
-using QuickLook.Typography.OpenFont;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -36,18 +35,11 @@ public class WebfontPanel : WebpagePanel
     protected internal static readonly Dictionary<string, byte[]> _resources = [];
     protected byte[] _homePage;
     protected ObservableFileStream _fontStream = null;
+    private string _pendingIconFontPath;
 
     static WebfontPanel()
     {
         InitializeResources();
-    }
-
-    public WebfontPanel()
-    {
-        if (OSThemeHelper.AppsUseDarkTheme())
-        {
-            _webView.CreationProperties.AdditionalBrowserArguments = "--enable-features=WebContentsForceDark";
-        }
     }
 
     protected static void InitializeResources()
@@ -73,18 +65,50 @@ public class WebfontPanel : WebpagePanel
 
     public void PreviewFont(string path)
     {
+        _pendingIconFontPath = null;
+        _fontStream = null;
         FallbackPath = Path.GetDirectoryName(path);
 
         var html = GenerateFontHtml(path);
         byte[] bytes = Encoding.UTF8.GetBytes(html);
         _homePage = bytes;
 
-        NavigateToUri(new Uri("file://quicklook/"));
+        if (_webView?.CoreWebView2 != null)
+            _webView.CoreWebView2.Reload();
+        else
+            NavigateToUri(new Uri("file://quicklook/"));
+    }
+
+    public void PreviewIconFont(string path)
+    {
+        _fontStream = null;
+        FallbackPath = Path.GetDirectoryName(path);
+        _pendingIconFontPath = path;
+        _homePage = _resources["/iconfont2html.html"];
+
+        if (_webView?.CoreWebView2 != null)
+            _webView.CoreWebView2.Reload();
+        else
+            NavigateToUri(new Uri("file://quicklook/"));
+    }
+
+    protected override void WebView_NavigationCompleted(object sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        base.WebView_NavigationCompleted(sender, e);
+
+        if (!e.IsSuccess || string.IsNullOrEmpty(_pendingIconFontPath) || _webView?.CoreWebView2 == null)
+            return;
+
+        var path = _pendingIconFontPath;
+        _pendingIconFontPath = null;
+
+        var script = BuildIconFontLoadScript(path);
+        _ = _webView.CoreWebView2.ExecuteScriptAsync(script);
     }
 
     protected string GenerateFontHtml(string path)
     {
-        string fontFamilyName = FreeTypeApi.GetFontFamilyName(path);
+        string fontFamilyName = OpenFontSupport.GetFontFamilyName(path);
         var html = ReadString("/font2html.html");
 
         // src: url('xxx.eot');
@@ -96,7 +120,7 @@ public class WebfontPanel : WebpagePanel
         var fileExt = Path.GetExtension(fileName);
 
         string cssUrl = $"src: url('{fileName}')"
-            + fileExt switch
+            + fileExt.ToLowerInvariant() switch
             {
                 ".eot" => " format('embedded-opentype');",
                 ".woff" => " format('woff');",
@@ -107,12 +131,7 @@ public class WebfontPanel : WebpagePanel
             };
 
         if (string.IsNullOrEmpty(fontFamilyName))
-        {
-            if (fileExt.ToLower().Equals(".woff2"))
-            {
-                fontFamilyName = Woff2.GetFontInfo(path)?.Name;
-            }
-        }
+            fontFamilyName = Path.GetFileNameWithoutExtension(fileName);
 
         // https://en.wikipedia.org/wiki/Pangram
         string translationFile = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), "Translations.config");
@@ -120,10 +139,101 @@ public class WebfontPanel : WebpagePanel
 
         html = html.Replace("--font-family;", $"font-family: '{fontFamilyName}';")
                    .Replace("--font-url;", cssUrl)
-                   .Replace("{{h1}}", fontFamilyName ?? fileName)
+                   .Replace("{{h1}}", fontFamilyName)
                    .Replace("{{pangram}}", pangram ?? "The quick brown fox jumps over the lazy dog. 0123456789");
 
         return html;
+    }
+
+    private static string BuildIconFontLoadScript(string path)
+    {
+        var fileName = Path.GetFileName(path);
+        var mimeType = GetFontMimeType(path);
+        var familyName = OpenFontSupport.GetFontFamilyName(path);
+        var cssText = TryReadCompanionCss(path);
+        string iconsJson = null;
+
+        // opentype.js does not support WOFF2; supply glyph metadata from Typography
+        if (Path.GetExtension(path).Equals(".woff2", StringComparison.OrdinalIgnoreCase) &&
+            IconFontGlyphExtractor.TryExtract(path, out var extractedFamily, out iconsJson))
+        {
+            if (string.IsNullOrEmpty(familyName))
+                familyName = extractedFamily;
+        }
+
+        if (string.IsNullOrEmpty(familyName))
+            familyName = Path.GetFileNameWithoutExtension(fileName);
+
+        var parts = new List<string>
+        {
+            $"fileName:{EscapeJsonString(fileName)}",
+            $"mimeType:{EscapeJsonString(mimeType)}",
+        };
+
+        if (cssText != null)
+            parts.Add($"cssText:{EscapeJsonString(cssText)}");
+
+        if (!string.IsNullOrEmpty(familyName))
+            parts.Add($"familyName:{EscapeJsonString(familyName)}");
+
+        if (!string.IsNullOrEmpty(iconsJson))
+            parts.Add($"icons:{iconsJson}");
+
+        var metaObject = string.Join(",", parts);
+
+        return $"(function(){{var meta={{{metaObject}}};function run(){{if(typeof window.__ICONFONT_LOAD!=='function'){{setTimeout(run,20);return;}}fetch('/'+encodeURI(meta.fileName)).then(function(r){{return r.arrayBuffer();}}).then(function(buf){{var bytes=new Uint8Array(buf);var chunk=8192;var binary='';for(var i=0;i<bytes.length;i+=chunk){{binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));}}var payload={{fontBase64:btoa(binary),fileName:meta.fileName,mimeType:meta.mimeType}};if(meta.cssText)payload.cssText=meta.cssText;if(meta.familyName)payload.familyName=meta.familyName;if(meta.icons)payload.icons=meta.icons;window.__ICONFONT_LOAD(payload);}}).catch(function(err){{console.error(err);}});}}run();}})();";
+    }
+
+    private static string TryReadCompanionCss(string fontPath)
+    {
+        var cssPath = Path.ChangeExtension(fontPath, ".css");
+        if (File.Exists(cssPath))
+            return File.ReadAllText(cssPath, Encoding.UTF8);
+
+        var iconfontCss = Path.Combine(Path.GetDirectoryName(fontPath) ?? string.Empty, "iconfont.css");
+        if (File.Exists(iconfontCss))
+            return File.ReadAllText(iconfontCss, Encoding.UTF8);
+
+        return null;
+    }
+
+    private static string GetFontMimeType(string path)
+    {
+        return Path.GetExtension(path).ToLowerInvariant() switch
+        {
+            ".woff2" => "font/woff2",
+            ".woff" => "font/woff",
+            ".otf" => "font/otf",
+            ".ttf" => "font/ttf",
+            _ => "font/ttf",
+        };
+    }
+
+    private static string EscapeJsonString(string s)
+    {
+        var sb = new StringBuilder(s.Length + 2);
+        sb.Append('"');
+        foreach (char c in s)
+        {
+            switch (c)
+            {
+                case '"': sb.Append("\\\""); break;
+                case '\\': sb.Append("\\\\"); break;
+                case '\b': sb.Append("\\b"); break;
+                case '\f': sb.Append("\\f"); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < 0x20)
+                        sb.Append($"\\u{(int)c:x4}");
+                    else
+                        sb.Append(c);
+                    break;
+            }
+        }
+        sb.Append('"');
+        return sb.ToString();
     }
 
     protected override void WebView_WebResourceRequested(object sender, CoreWebView2WebResourceRequestedEventArgs args)
@@ -157,7 +267,7 @@ public class WebfontPanel : WebpagePanel
                     {
                         var fileStream = new ObservableFileStream(localPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                         var response = _webView.CoreWebView2.Environment.CreateWebResourceResponse(
-                            fileStream, 200, "OK", MimeTypes.GetContentType());
+                            fileStream, 200, "OK", MimeTypes.GetContentType(Path.GetExtension(localPath)));
                         args.Response = response;
                         _fontStream = fileStream; // Only the font request will set this
                     }

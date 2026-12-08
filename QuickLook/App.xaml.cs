@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+using Microsoft.Win32;
 using QuickLook.Common.Helpers;
 using QuickLook.Helpers;
 using QuickLook.NativeMethods;
@@ -50,25 +51,44 @@ public partial class App : Application
     public static readonly bool IsPortable = SettingHelper.IsPortableVersion();
 
     private bool _cleanExit = true;
+    private bool _sessionCleanupDone;
     private Mutex _isRunning;
 
     static App()
     {
+        // Set the process render mode based on the user setting
         var processRenderMode = SettingHelper.Get("ProcessRenderMode", failsafe: (int)RenderMode.Default, "QuickLook");
         if (processRenderMode == (int)RenderMode.SoftwareOnly)
         {
             RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
         }
 
-        // Explicitly set to PerMonitor to avoid being overridden by the system
-        if (SHCore.SetProcessDpiAwareness(SHCore.PROCESS_DPI_AWARENESS.PROCESS_PER_MONITOR_DPI_AWARE) is uint result)
+        // Support for System Media Transport Controls (SMTC)
+        if (!IsUWP)
         {
-            Debug.WriteLine(
-                result == 0 ?
-                "DPI Awareness applied successfully" :
-                $"DPI Awareness manual setup failed. Error Code: {result}"
-            );
+            try
+            {
+                // Register an AppUserModelID so the media flyout identifies QuickLook
+                AppUserModel.Register("QuickLook", "QuickLook");
+            }
+            catch (Exception e)
+            {
+                ProcessHelper.WriteLog(e.ToString());
+            }
         }
+
+#if DEBUG
+        // Debug DPI awareness for the process
+        if (SHCore.GetProcessDpiAwareness(0, out SHCore.PROCESS_DPI_AWARENESS awareness) == 0)
+            Debug.WriteLine($"Process DPI awareness: {awareness} ({(int)awareness})");
+        else
+            Debug.WriteLine("GetProcessDpiAwareness failed");
+
+        if (User32.GetProcessDpiAwarenessContext(out User32.DPI_AWARENESS_CONTEXT dpiContext))
+            Debug.WriteLine($"Process DPI awareness context: {dpiContext} ({(int)dpiContext})");
+        else
+            Debug.WriteLine("GetProcessDpiAwarenessContext failed");
+#endif
 
         // Occurs when the resolution of an assembly fails
         AppDomain.CurrentDomain.AssemblyResolve += (_, e) =>
@@ -133,7 +153,7 @@ public partial class App : Application
             {
                 var path = Path.GetFullPath(e.Args.First());
                 if (Directory.Exists(path) || File.Exists(path))
-                    PipeServerManager.SendMessage(PipeMessages.Toggle, path);
+                    PipeServerManager.PostMessage(PipeMessages.Toggle, path);
             }
             catch
             {
@@ -230,6 +250,11 @@ public partial class App : Application
         // Set initial theme based on system settings
         ThemeManager.Apply(OSThemeHelper.AppsUseDarkTheme() ? ApplicationTheme.Dark : ApplicationTheme.Light);
 
+        // Tear down SystemEvents before Windows kills the process on shutdown.
+        // https://github.com/QL-Win/QuickLook/issues/1782
+        // https://github.com/QL-Win/QuickLook/issues/2079
+        SessionEnding += OnSessionEnding;
+
         // Initialize MessageBox patching
         MessageBoxPatcher.Initialize();
 
@@ -238,8 +263,19 @@ public partial class App : Application
         CheckAndRegisterPluginIcon();
     }
 
+    private void OnSessionEnding(object sender, SessionEndingCancelEventArgs e)
+    {
+        ReleaseSystemEventHooks();
+
+        // Leave the message loop before Windows tears COM down and DefWindowProc
+        // throws 0xC0020001 from SystemEvents.WindowProc.
+        Shutdown();
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
+        ReleaseSystemEventHooks();
+
         base.OnExit(e);
 
         if (!_cleanExit)
@@ -251,6 +287,47 @@ public partial class App : Application
         TrayIconManager.GetInstance().Dispose();
         KeystrokeDispatcher.GetInstance().Dispose();
         ViewWindowManager.GetInstance().Dispose();
+    }
+
+    /// <summary>
+    /// Drop <see cref="SystemEvents"/> subscriptions and destroy its broadcast window
+    /// while COM is still alive. Safe to call more than once.
+    /// </summary>
+    private void ReleaseSystemEventHooks()
+    {
+        if (_sessionCleanupDone)
+            return;
+
+        _sessionCleanupDone = true;
+
+        try
+        {
+            UxTheme.ApplyPreferredAppMode(isTracked: false);
+        }
+        catch (Exception ex)
+        {
+            ProcessHelper.WriteLog(ex.ToString());
+        }
+
+        try
+        {
+            ThemeManager.TrackSystemThemeChanges(false);
+        }
+        catch (Exception ex)
+        {
+            ProcessHelper.WriteLog(ex.ToString());
+        }
+
+        try
+        {
+            typeof(SystemEvents)
+                .GetMethod("Shutdown", BindingFlags.NonPublic | BindingFlags.Static, null, Type.EmptyTypes, null)
+                ?.Invoke(null, null);
+        }
+        catch (Exception ex)
+        {
+            ProcessHelper.WriteLog(ex.ToString());
+        }
     }
 
     private bool EnsureOSVersion()
@@ -296,7 +373,7 @@ public partial class App : Application
                 var path = Path.GetFullPath(args.First());
                 if (Directory.Exists(path) || File.Exists(path))
                 {
-                    PipeServerManager.SendMessage(PipeMessages.Toggle, path, [.. args.Skip(1)]);
+                    PipeServerManager.PostMessage(PipeMessages.Toggle, path, [.. args.Skip(1)]);
                     return false;
                 }
             }
@@ -333,7 +410,7 @@ public partial class App : Application
 
     private void RunListener(StartupEventArgs e)
     {
-        TrayIconManager.GetInstance();
+        TrayIconManager.Start();
         if (!e.Args.Contains("/autorun") && !IsUWP)
             TrayIconManager.ShowNotification(string.Empty, TranslationHelper.Get("APP_START"));
         if (e.Args.Contains("/first"))
