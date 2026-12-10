@@ -107,7 +107,12 @@
         </ProjectReference>
     </ItemGroup>
 
-    <ItemGroup>
+	<Target Name="ARM64ReleasePackaging" AfterTargets="Build" Condition="'$(Configuration)'=='Release'">
+		<!-- support to ARM64 -->
+		<Copy SourceFiles="$(OutputPath)\arm64\pdfium.dll" DestinationFolder="$(OutputPath)" />
+	</Target>
+
+	<ItemGroup>
         <Resource Include="Resources\loading.png" />
     </ItemGroup>
 

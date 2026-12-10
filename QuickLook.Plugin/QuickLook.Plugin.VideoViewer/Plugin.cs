@@ -28,7 +28,7 @@ namespace QuickLook.Plugin.VideoViewer;
 
 public sealed class Plugin : IViewer
 {
-    private static MediaInfoNative _mediaInfo;
+    private static readonly MediaInfoNative _mediaInfo;
 
     private ViewerPanel _vp;
     private static readonly bool isArm64 = RuntimeInformation.ProcessArchitecture == Architecture.Arm64;
@@ -37,7 +37,7 @@ public sealed class Plugin : IViewer
 
     static Plugin()
     {
-        _mediaInfo = new MediaInfoNative(Path.Combine(
+        _mediaInfo = new(Path.Combine(
             Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location),
             isArm64 ? @"runtimes\win-arm64\native\" : Environment.Is64BitProcess ? @"runtimes\win-x64\native\" : @"runtimes\win-x86\native\"));
         _mediaInfo.Option("Cover_Data", "base64");
