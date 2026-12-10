@@ -15,12 +15,11 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-extern alias MediaInfoWrapper;
-
-using MediaInfoWrapper::MediaInfo;
 using QuickLook.Common.Annotations;
 using QuickLook.Common.Helpers;
 using QuickLook.Common.Plugin;
+using QuickLook.MediaInfo;
+using QuickLook.MediaInfo.Core;
 using QuickLook.Plugin.VideoViewer.AudioTrack;
 using QuickLook.Plugin.VideoViewer.LyricTrack;
 using System;
@@ -384,7 +383,7 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
         }
     }
 
-    private void UpdateMeta(string path, MediaInfo.MediaInfoNative info)
+    private void UpdateMeta(string path, MediaInfoNative info)
     {
         if (HasVideo)
             return;
@@ -394,16 +393,16 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
             if (info == null)
                 throw new NullReferenceException();
 
-            var title = info.Get(MediaInfo.Core.StreamKind.General, 0, "Title");
-            var artist = info.Get(MediaInfo.Core.StreamKind.General, 0, "Performer");
-            var album = info.Get(MediaInfo.Core.StreamKind.General, 0, "Album");
+            var title = info.Get(StreamKind.General, 0, "Title");
+            var artist = info.Get(StreamKind.General, 0, "Performer");
+            var album = info.Get(StreamKind.General, 0, "Album");
 
             metaTitle.Text = !string.IsNullOrWhiteSpace(title) ? title : Path.GetFileName(path);
             metaArtists.Text = artist;
             metaAlbum.Text = album;
 
             // Extract cover art
-            var coverData = info.Get(MediaInfo.Core.StreamKind.General, 0, "Cover_Data");
+            var coverData = info.Get(StreamKind.General, 0, "Cover_Data");
             var coverBytes = CoverDataExtractor.Extract(coverData);
             CoverArt = CoverDataExtractor.Extract(coverBytes);
         } catch (Exception e)
@@ -438,7 +437,7 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
         {
             // Use embedded lyrics from MediaInfo if present.
             // Common tag: General/Lyrics (may contain LRC formatted content).
-            var embeddedLyrics = info?.Get(MediaInfo.Core.StreamKind.General, 0, "Lyrics");
+            var embeddedLyrics = info?.Get(StreamKind.General, 0, "Lyrics");
 
             // Only check whether the tag of lyrics is present by MediaInfo
             if (!string.IsNullOrWhiteSpace(embeddedLyrics))
@@ -519,12 +518,12 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
     {
         ShouldLoop = !ShouldLoop;
     }
-    public void LoadAndPlayWPF(string path, MediaInfo.MediaInfoNative info)
+    public void LoadAndPlayWPF(string path, MediaInfoNative info)
     {
         // Detect whether it is other playback formats
         if (!HasVideo)
         {
-            string audioCodec = info?.Get(MediaInfo.Core.StreamKind.Audio, 0, "Format");
+            string audioCodec = info?.Get(StreamKind.Audio, 0, "Format");
 
             if (audioCodec?.Equals("MIDI", StringComparison.OrdinalIgnoreCase) ?? false)
             {
@@ -542,12 +541,12 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
 
         mediaElementWPF.Play();
     }
-    public void LoadAndPlay(string path, MediaInfo.MediaInfoNative info)
+    public void LoadAndPlay(string path, MediaInfoNative info)
     {
         // Detect whether it is other playback formats
         if (!HasVideo)
         {
-            string audioCodec = info?.Get(MediaInfo.Core.StreamKind.Audio, 0, "Format");
+            string audioCodec = info?.Get(StreamKind.Audio, 0, "Format");
 
             if (audioCodec?.Equals("MIDI", StringComparison.OrdinalIgnoreCase) ?? false)
             {
@@ -560,7 +559,7 @@ public partial class ViewerPanel : UserControl, IDisposable, INotifyPropertyChan
         UpdateMeta(path, info);
 
         // detect rotation
-        _ = double.TryParse(info?.Get(MediaInfo.Core.StreamKind.Video, 0, "Rotation"), out var rotation);
+        _ = double.TryParse(info?.Get(StreamKind.Video, 0, "Rotation"), out var rotation);
         // Correct rotation: on some machine the value "90" becomes "90000" by some reason
         if (rotation > 360d)
             rotation /= 1e3;
